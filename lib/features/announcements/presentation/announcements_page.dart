@@ -32,6 +32,7 @@ class _AnnouncementsPageState extends ConsumerState<AnnouncementsPage> {
 
   /// Recherche temporisée : une seule requête 400 ms après la dernière frappe.
   void _onSearchChanged(String text) {
+    setState(() {});
     _debounce?.cancel();
     _debounce = Timer(const Duration(milliseconds: 400), _apply);
   }
@@ -47,55 +48,90 @@ class _AnnouncementsPageState extends ConsumerState<AnnouncementsPage> {
     final offline = value.value?.offline ?? false;
 
     return Scaffold(
-      appBar: AppBar(title: const Text('Annonces')),
-      body: Column(
-        children: [
-          if (offline)
-            const _InfoBar(
-              text: 'Hors ligne : annonces enregistrées sur le téléphone.',
-            ),
-          Padding(
-            padding: const EdgeInsets.fromLTRB(16, 8, 16, 0),
-            child: TextField(
-              controller: _search,
-              onChanged: _onSearchChanged,
-              textInputAction: TextInputAction.search,
-              decoration: const InputDecoration(
-                prefixIcon: Icon(Icons.search),
-                hintText: 'Rechercher une annonce',
-                border: OutlineInputBorder(),
-                isDense: true,
-              ),
-            ),
-          ),
-          SizedBox(
-            height: 56,
-            child: ListView(
-              scrollDirection: Axis.horizontal,
-              padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
-              children: [
-                _chip(null, 'Toutes'),
-                for (final e in announcementCategories.entries)
-                  _chip(e.key, e.value),
-              ],
-            ),
-          ),
-          Expanded(
-            child: AsyncValueView<AnnouncementsState>(
-              value: value,
-              onRetry: _apply,
-              isEmpty: (s) => s.items.isEmpty,
-              emptyMessage: 'Aucune annonce ne correspond.',
-              data: (s) => RefreshIndicator(
-                onRefresh: _controller.refresh,
-                child: _AnnouncementsList(
-                  state: s,
-                  onLoadMore: _controller.loadMore,
-                ),
-              ),
-            ),
+      appBar: AppBar(
+        title: const Text(
+          'Annonces',
+          style: TextStyle(fontWeight: FontWeight.w800),
+        ),
+        actions: [
+          IconButton(
+            tooltip: 'Actualiser les annonces',
+            onPressed: _controller.refresh,
+            icon: const Icon(Icons.refresh_rounded),
           ),
         ],
+      ),
+      body: Center(
+        child: ConstrainedBox(
+          constraints: const BoxConstraints(maxWidth: 1100),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              if (offline)
+                const _InfoBar(
+                  text: 'Hors ligne : annonces enregistrées sur le téléphone.',
+                ),
+              Padding(
+                padding: const EdgeInsets.fromLTRB(16, 8, 16, 12),
+                child: _AnnouncementsBanner(
+                  count: value.value?.items.length,
+                ),
+              ),
+              Padding(
+                padding: const EdgeInsets.fromLTRB(16, 0, 16, 0),
+                child: TextField(
+                  controller: _search,
+                  onChanged: _onSearchChanged,
+                  textInputAction: TextInputAction.search,
+                  decoration: InputDecoration(
+                    prefixIcon: const Icon(Icons.search),
+                    hintText: 'Rechercher une annonce',
+                    suffixIcon: _search.text.isEmpty
+                        ? null
+                        : IconButton(
+                            tooltip: 'Effacer la recherche',
+                            onPressed: () {
+                              _search.clear();
+                              _onSearchChanged('');
+                            },
+                            icon: const Icon(Icons.close_rounded),
+                          ),
+                  ),
+                ),
+              ),
+              SizedBox(
+                height: 56,
+                child: ListView(
+                  scrollDirection: Axis.horizontal,
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 12,
+                    vertical: 8,
+                  ),
+                  children: [
+                    _chip(null, 'Toutes'),
+                    for (final e in announcementCategories.entries)
+                      _chip(e.key, e.value),
+                  ],
+                ),
+              ),
+              Expanded(
+                child: AsyncValueView<AnnouncementsState>(
+                  value: value,
+                  onRetry: _apply,
+                  isEmpty: (s) => s.items.isEmpty,
+                  emptyMessage: 'Aucune annonce ne correspond.',
+                  data: (s) => RefreshIndicator(
+                    onRefresh: _controller.refresh,
+                    child: _AnnouncementsList(
+                      state: s,
+                      onLoadMore: _controller.loadMore,
+                    ),
+                  ),
+                ),
+              ),
+            ],
+          ),
+        ),
       ),
     );
   }
@@ -111,6 +147,72 @@ class _AnnouncementsPageState extends ConsumerState<AnnouncementsPage> {
           },
         ),
       );
+}
+
+class _AnnouncementsBanner extends StatelessWidget {
+  const _AnnouncementsBanner({required this.count});
+
+  final int? count;
+
+  @override
+  Widget build(BuildContext context) {
+    final scheme = Theme.of(context).colorScheme;
+    return Container(
+      width: double.infinity,
+      padding: const EdgeInsets.all(18),
+      decoration: BoxDecoration(
+        borderRadius: BorderRadius.circular(22),
+        gradient: const LinearGradient(
+          colors: [Color(0xFF0B6E4F), Color(0xFF154C3C)],
+          begin: Alignment.topLeft,
+          end: Alignment.bottomRight,
+        ),
+      ),
+      child: Row(
+        children: [
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                const Text(
+                  'L’actualité du campus',
+                  style: TextStyle(
+                    color: Colors.white,
+                    fontSize: 19,
+                    fontWeight: FontWeight.w800,
+                  ),
+                ),
+                const SizedBox(height: 5),
+                Text(
+                  count == null
+                      ? 'Les informations officielles de votre université.'
+                      : '$count annonce${count == 1 ? '' : 's'} chargée${count == 1 ? '' : 's'} actuellement.',
+                  style: TextStyle(
+                    color: Colors.white.withValues(alpha: .86),
+                    fontSize: 12,
+                  ),
+                ),
+              ],
+            ),
+          ),
+          const SizedBox(width: 8),
+          Container(
+            width: 52,
+            height: 52,
+            decoration: BoxDecoration(
+              color: Colors.white.withValues(alpha: .14),
+              borderRadius: BorderRadius.circular(18),
+            ),
+            child: Icon(
+              Icons.campaign_rounded,
+              color: scheme.onPrimary,
+              size: 28,
+            ),
+          ),
+        ],
+      ),
+    );
+  }
 }
 
 /// Bandeau d'information au-dessus de la liste (annonces lues dans la base locale).
