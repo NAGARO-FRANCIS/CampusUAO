@@ -1,0 +1,59 @@
+name: campus_uao
+description: "CampusUAO — application mobile de la vie du campus (M2 Informatique, UAO)."
+publish_to: 'none'
+version: 0.1.0+1
+
+environment:
+  sdk: ^3.12.2
+
+dependencies:
+  flutter:
+    sdk: flutter
+
+  cupertino_icons: ^1.0.8
+
+  # Gestion d'état
+  flutter_riverpod: any
+
+  # Navigation
+  go_router: any
+
+  # Sérialisation et modèles
+  freezed_annotation: any
+  json_annotation: any
+
+  # Réseau et stockage
+  dio: ^5.11.1
+  flutter_secure_storage: ^11.2.0
+  connectivity_plus: any
+
+  # Internationalisation
+  intl: ^0.20.2
+
+  # Base de données locale
+  drift: any
+  drift_flutter: any
+
+  # Identifiants locaux
+  uuid: ^4.5.1
+  image_picker: ^1.2.4
+  geolocator: ^14.0.1
+  path_provider: ^2.1.6
+  flutter_local_notifications: ^19.0.0
+  timezone: ^0.10.0
+
+dev_dependencies:
+  flutter_test:
+    sdk: flutter
+
+  flutter_lints: ^6.0.0
+
+  # Génération de code
+  build_runner: any
+  freezed: any
+  json_serializable: any
+  drift_dev: any
+  mocktail: ^1.0.5
+
+flutter:
+  uses-material-design: true
